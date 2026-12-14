@@ -1,0 +1,5 @@
+{
+  "name":"coastal-driving-game", "private":true, "type":"module",
+  "scripts":{"build":"esbuild src/game.js --bundle --minify --outfile=assets/game.js --target=es2020"},
+  "dependencies":{"three":"0.180.0"}, "devDependencies":{"esbuild":"0.27.4"}
+}
