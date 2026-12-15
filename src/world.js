@@ -1,4 +1,12 @@
 import * as T from 'three'
+export const stores=[
+ [5,5,'Palm Mart',1250,2,0x43f3c4],
+ [3,4,'Rico’s',1800,2,0xff5489],
+ [1,3,'Gold Star',2600,3,0xffcd49],
+ [0,1,'Mint',3250,4,0x43f3c4],
+ [3,0,'Pearl',4150,4,0xec89ff],
+ [5,2,'Sol Bank',6000,5,0xffdc4d]
+].map(([i,j,name,pay,level,color])=>({i,j,name,pay,level,color,x:i*96-211,z:j*96-257.6}))
 export const H=288, B=96, roads=Array.from({length:7},(_,i)=>i*B-H)
 export const blocks=[], obstacles=[],parks=[], ramps=[], signs=[]
 export const {sin,cos,PI,abs,min,max,hypot}=Math
@@ -8,14 +16,14 @@ export const pick=a=>a[Math.floor(rng()*a.length)]
 export const clamp=(n,a,b)=>max(a,min(b,n))
 export const near=n=>clamp(Math.round(n/B)*B,-H,H)
 export const dist=(a,b)=>hypot(a.x-b.x,a.z-b.z)
-export function obstruct(x,z,r=0){
+export function obstruct(x,z,r=0,camera=false){
  if(x< -307+r||x>329-r||abs(z)>308-r)return true
- return obstacles.some(o=>abs(x-o.x)<o.w+r&&abs(z-o.z)<o.d+r)
+ return obstacles.some(o=>(!camera||!o.counter)&&abs(x-o.x)<o.w+r&&abs(z-o.z)<o.d+r)
 }
 export function texture(w,h,draw){
  const c=document.createElement('canvas');c.width=w;c.height=h
  draw(c.getContext('2d'),w,h)
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=1;return t
 }
 const white=new T.Color(),v=new T.Vector3(),n=new T.Vector3(),m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler()
 const cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(.5,.5,1,10),orb=new T.IcosahedronGeometry(.5,0)
@@ -50,7 +58,8 @@ export class Batch {
  }
 }
 export const lit=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),flat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
-export function city(scene){
+export function city(scene,low){
+ const details=[]
  const sky=new T.Mesh(new T.SphereGeometry(780,48,32),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 V; void main(){V=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`varying vec3 V;
@@ -70,7 +79,7 @@ export function city(scene){
   for(let i=0;i<w*h;i++){let s=rng()*16;g.fillStyle='rgb('+(56+s)+','+(54+s)+','+(76+s)+')';g.fillRect(i%w,i>>8,1,1)}
  })
  function plane(x,y,z,w,d,color,map,repeat=1){
-  const obj=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({color,map}))
+  const obj=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({color,map:map||null}))
   if(map)map.repeat.set(repeat,repeat)
   obj.rotation.x=-PI/2;obj.position.set(x,y,z);scene.add(obj);return obj
  }
@@ -94,29 +103,81 @@ export function city(scene){
   });return new T.MeshLambertMaterial({map:t,vertexColors:true,side:T.DoubleSide})
  })
  let b=new Batch(),mark=new Batch(),leaves=new Batch(),sh=new Batch()
+ function stripe(x,y,z,w,h,d,col){mark.face([x-w/2,y,z+d/2],[x+w/2,y,z+d/2],[x+w/2,y,z-d/2],[x-w/2,y,z-d/2],col)}
  const shade=(x,z,w,d,h=.035)=>sh.face([x-w,h,z-d],[x-w,h,z+d],[x+w,h,z+d],[x+w,h,z-d],0x241633)
  function palm(x,z,height=7+rng()*4){
-  b.tube(x,height/2,z,.34,height,.34,0x935e50)
-  b.tube(x,.48,z,.54,1,.54,0x634545)
-  for(let i=0;i<11;i++){
+  b.box(x,height/2,z,.34,height,.34,0x935e50)
+  b.box(x,.48,z,.54,1,.54,0x634545)
+  for(let i=0;i<(low?8:11);i++){
    let a=i*2.4,r=(2+rng()*2)*height/9,s=sin(a),c=cos(a),h=height+rng()*.6,dy=i%2?.35:1.25
    let col=pick([0x106658,0x218265,0x317859,0x18475a,0x175254])
    const pt=(f,o)=>[x+s*r*f+c*o,h+sin(f*PI)*.8+f*(dy-1.42)-abs(o)*.53,z+c*r*f-s*o]
-   for(let j of [-1,1])for(let k=0;k<4;k++){
-    let t=k/4,l=t+.25
+   if(low){
+    leaves.face(pt(0,0),pt(.48,.56),pt(1,0),pt(.48,-.56),col)
+   }else for(let j of [-1,1])for(let k=0;k<3;k++){
+    let t=k/3,l=t+1/3
     leaves.face(pt(t,0),pt(l,0),pt(l,.57*j*sin(l*PI)),pt(t,.57*j*sin(t*PI)),col)
    }
   }
-  shade(x-1,z+.5,1.5,.26);shade(x-3,z+1,1.4,1)
+  const dx=height*.67,dz=height*.43
+  sh.face([x,.179,z-.13],[x-dx,.179,z+dz-.13],[x-dx,.179,z+dz+.13],[x,.179,z+.13],0x241633)
+  for(let i=0;i<8;i++){
+   let a=i*2.4,r=height*.32
+   const pt=(f,o)=>[x-dx+sin(a)*r*f+cos(a)*o,.18,z+dz+cos(a)*r*f-sin(a)*o]
+   sh.face(pt(0,0),pt(.5,.43),pt(1,0),pt(.5,-.43),0x241633)
+  }
  }
  const neon=[0x47efe1,0xff488b,0xffb837,0x9a6cfa]
  const names=['PULSE','Sol Club','MARLIN','HOTEL','SUNDOWN','MOTEL','OASIS','DINER','MIRAGE','FLAMINGO','HAVANA','VISTA']
- function sign(x,y,z,text,color,angle=0){
+ function sign(x,y,z,text,color,angle=0,width=10){
   const t=texture(512,128,g=>{
    g.fillStyle='#231c3a';g.fillRect(0,0,512,128);g.fillStyle='#'+color.toString(16).padStart(6,'0')
    g.fillRect(4,5,504,4);g.fillRect(4,119,504,4);g.textAlign='center';g.font='italic 900 84px sans-serif';g.fillText(text,256,94,475)
   })
-  let o=new T.Mesh(new T.PlaneGeometry(10,2.5),new T.MeshBasicMaterial({map:t}));o.rotation.y=angle;o.position.set(x,y,z);scene.add(o)
+  let o=new T.Mesh(new T.PlaneGeometry(width,width*.25),new T.MeshBasicMaterial({map:t}));o.rotation.y=angle;o.position.set(x,y,z);scene.add(o)
+ }
+ function shop(o){
+  let {x,z,name,color}=o
+  // Three solid walls, a recessed, walkable sales floor and an open street entrance.
+  const solid=(X,Z,w,d,h,col)=>{
+   b.box(X,h/2,Z,w,h,d,col);obstacles.push({x:X,z:Z,w:w/2,d:d/2})
+  }
+  solid(x-14,z,20,29,6,0xe7a5a4)
+  b.box(x, .145,z,10,.06,29,0xf5d7b1)
+  b.box(x-9.5,5.82,z,29,.48,30,0xffc6b0)
+  b.box(x-8,6.58,z,16,1.1,18,0xbe838e)
+  for(let s of [-1,1]){
+   solid(x+.3,z+s*9.25,9.4,10.5,5.75,0xebbbad)
+   b.box(x+5.05,2.31,z+s*9.25,.18,3.38,9.4,0x263b55)
+   for(let k of [5,8,11,14])b.box(x+5.17,2.31,z+s*k,.13,3.7,.12,0xffedc9)
+   mark.box(x+5.24,3.61,z+s*9.25,.15,.13,9.3,color)
+   mark.box(x+5.11,2.13,z+s*4.03,.15,4.26,.17,color)
+   b.box(x+5,4.27,z+s*9.1,2,.2,10.8,0x392840)
+   b.box(x+.36,1.47,z+s*3.68,6.7,2.94,.57,0x393451)
+   for(let h of [.45,1.2,1.95,2.7]){
+    b.box(x+.36,h,z+s*3.37,6.8,.08,.28,0xffeace)
+    for(let k=0;k<10;k++)b.box(x-2.42+k*.61,h+.24,z+s*3.32,.39,.42,.26,[0xe95168,0x48c6cd,0xffac46,0x997ada][(k+Math.floor(h*4))%4])
+   }
+  }
+  for(let k=0;k<8;k++){
+   b.box(x-3.91,1.44,z-3.4+k,.18,2.88,.91,0x373856)
+   mark.box(x-3.8,2.67,z-3.4+k,.08,.11,.79,color)
+  }
+  b.box(x-1.39,.57,z,1.2,1.14,5,0x463451)
+  obstacles.push({x:x-1.39,z,w:.6,d:2.5,counter:true})
+  b.box(x-1.39,1.16,z,1.33,.13,5.1,0xffdcba)
+  b.box(x-1.37,1.51,z+.95,.36,.66,.91,0x1d1c32)
+  mark.box(x-1.18,1.61,z+.95,.04,.3,.67,0x8cffbd)
+  const cash=new Batch()
+  for(let k=0;k<3;k++){
+   cash.box(x-1.1,1.27+.096*k,z-.28,.36,.095,.7,0x7cdb8b)
+   cash.box(x-1.1,1.27+.096*k,z-.28,.373,.097,.12,0xffefb8)
+  }
+  o.cash=cash.mesh();scene.add(o.cash)
+  for(let s of [-1,1])mark.box(x+5.29,.56,z+s*9.3,.17,.16,10.6,color)
+  mark.box(x+5.29,5.72,z,.17,.16,29.6,color)
+  sign(x+6.1,4.79,z,name.toUpperCase(),color,PI/2)
+  sign(x-3.69,3.96,z,'CASHIER',0xffd15e,PI/2,5.6)
  }
  function building(f,x,z,w,d,h,style){
   let a=x-w/2,c=x+w/2,y=z-d/2,t=z+d/2,L=4
@@ -145,18 +206,18 @@ export function city(scene){
    if(abs(i-near(i))<11)continue
    for(let s of [-1,1]){
     for(let a of [0,1]){
-     let line=(off,w,l,col)=>mark.box(a?i:r+off,.022,a?r+off:i,a?l:w,.016,a?w:l,col)
+     let line=(off,w,l,col)=>stripe(a?i:r+off,.022,a?r+off:i,a?l:w,.016,a?w:l,col)
      line(s*.19,.11,8,0xf5b257);line(s*4.5,.115,3.5,0xe3cacf);line(s*8.65,.16,8,0xf5daca)
     }
    }
   }
   for(let z of roads){
    for(let i=-7;i<=7;i+=1.4)for(let s of [-1,1]){
-    mark.box(r+i,.018,z+s*10.8,.68,.02,2.9,0xdac4c7);mark.box(r+s*10.8,.018,z+i,2.9,.02,.68,0xdac4c7)
+    stripe(r+i,.018,z+s*10.8,.68,.02,2.9,0xdac4c7);stripe(r+s*10.8,.018,z+i,2.9,.02,.68,0xdac4c7)
    }
    for(let s of [-1,1]){
     let x=r+s*10.1,t=z+s*10.1
-    b.tube(x,3,t,.15,6,.15,0x39314c);b.box(x-s*2.9,5.93,t,5.8,.13,.13,0x39314c)
+    b.box(x,3,t,.15,6,.15,0x39314c);b.box(x-s*2.9,5.93,t,5.8,.13,.13,0x39314c)
     b.box(x-s*5.5,5.44,t,.56,1.43,.47,0x282440)
     for(let k=0;k<3;k++)mark.box(x-s*5.5,5.93-k*.48,t,.32,.3,.49,[0xff4462,0x99654e,0x49ecc5][k])
    }
@@ -164,7 +225,7 @@ export function city(scene){
  }
  scene.add(mark.mesh(flat),b.mesh());mark=new Batch();b=new Batch()
  for(let i=0;i<6;i++)for(let j=0;j<6;j++){
-  let x=-H+48+i*B,z=-H+48+j*B,f=new Batch(),style=Math.floor(rng()*4),park=(i*5+j*3)%11===3
+  let x=-H+48+i*B,z=-H+48+j*B,f=new Batch(),style=Math.floor(rng()*4),park=(i*5+j*3)%11===3&&!stores.some(o=>i===o.i&&j===o.j)
   blocks.push({x,z,park})
   b.box(x,.06,z,78,.12,78,0xd0acaa)
   b.box(x,.105,z,70,.07,70,park?0x619c75:0xaf959b)
@@ -174,7 +235,7 @@ export function city(scene){
    b.box(x+s*38.9,.14,z,.23,.13,77.9,0xffdfca)
    b.box(x,.14,z+s*38.9,77.9,.13,.23,0xffdfca)
    for(let k of [-16,16]){
-    b.tube(x+k,3.2,z+s*36.5,.13,6.4,.13,0x433859)
+    b.box(x+k,3.2,z+s*36.5,.13,6.4,.13,0x433859)
     b.box(x+k,6.36,z+s*38,.13,.13,3,0x433859)
     mark.box(x+k,6.3,z+s*39.5,.65,.19,1.2,0xffefa2)
    }
@@ -187,13 +248,16 @@ export function city(scene){
    for(let s of [-1,1])for(let t of [-1,1]){
     let w=24+rng()*8,d=24+rng()*8,h=8+Math.floor(rng()*((i===5||j===5)?4:i>1&&i<5&&j<4?17:7))*3.6
     let X=x+s*17.6,Z=z+t*17.6
+    const store=stores.find(o=>o.i===i&&o.j===j)
+    if(s===1&&t===-1&&store){shop(store);continue}
     building(f,X,Z,w,d,h,style)
     if(s===1&&t===1)sign(X,5.3,Z+d/2+.54,pick(names),pick(neon))
     if(s===1&&i===5)sign(X+w/2+.55,6,Z,pick(names),pick(neon),PI/2)
    }
    scene.add(f.mesh(facades[style]))
   }
-  scene.add(b.mesh(),mark.mesh(flat),leaves.mesh(lit))
+  const pieces=[b.mesh(),mark.mesh(flat),leaves.mesh(lit)]
+  scene.add(...pieces);details.push({x,z,pieces})
   b=new Batch();mark=new Batch();leaves=new Batch()
  }
  b.box(303,.06,0,12,.12,616,0xe8bda9)
@@ -213,5 +277,5 @@ export function city(scene){
   for(let n=-3;n<4;n+=1.25)for(let s of [-1,1])mark.box(x+s*.89,.91-n*.19,z+n,2.15,.055,.39,0xffc446,.19,-s*.46)
  }
  scene.add(b.mesh(),mark.mesh(flat),leaves.mesh(lit),sh.mesh(new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.26,depthWrite:false,side:T.DoubleSide})))
- return {sky,water}
+ return {sky,water,details}
 }

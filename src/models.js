@@ -103,9 +103,18 @@ export function person(scene,x,z,player=false){
   let l=new Batch();l.box(0,-.361,0,.194,.739,.241,0x292542);l.box(0,-.782,-.061,.203,.124,.36,white)
   let leg=l.mesh();leg.position.set(.122*s,.874,0);legs.push(leg);obj.add(leg)
  }
+ let bag
+ if(player){
+  const pack=new Batch()
+  pack.box(0,1.07,.26,.59,.28,.26,0x211e34)
+  pack.box(0,1.21,.26,.53,.07,.24,0x34324a)
+  for(let s of [-1,1])pack.box(s*.16,1.07,.26,.045,.31,.28,0x8e6c59)
+  pack.box(.065,1.356,.172,.053,.46,.037,0x262236,0,0,.67)
+  bag=pack.mesh();bag.visible=false;obj.add(bag)
+ }
  const shade=shadow(obj,1.5,1.24)
  scene.add(obj)
- return {x,z,obj,animate(x,z,a,step,y=0){
+ return {x,z,obj,bag,animate(x,z,a,step,y=0){
   obj.position.set(x,y+.09,z);obj.rotation.y=-a;shade.position.y=.081-y
   legs[0].rotation.x=arms[1].rotation.x=step
   legs[1].rotation.x=arms[0].rotation.x=-step
