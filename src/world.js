@@ -1,3 +1,4 @@
+import {horizon,puddles,streetscape} from './finish.js'
 import * as T from 'three'
 export const stores=[
  [5,5,'Palm Mart',1250,2,0x43f3c4],
@@ -16,9 +17,18 @@ export const pick=a=>a[Math.floor(rng()*a.length)]
 export const clamp=(n,a,b)=>max(a,min(b,n))
 export const near=n=>clamp(Math.round(n/B)*B,-H,H)
 export const dist=(a,b)=>hypot(a.x-b.x,a.z-b.z)
+const bins=new Map()
+function indexWorld(){
+ for(let o of obstacles){
+  for(let x=Math.floor((o.x-o.w-3)/12);x<=Math.floor((o.x+o.w+3)/12);x++)
+   for(let z=Math.floor((o.z-o.d-3)/12);z<=Math.floor((o.z+o.d+3)/12);z++){
+    let key=x*1000+z;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(o)
+   }
+ }
+}
 export function obstruct(x,z,r=0,camera=false){
- if(x< -307+r||x>329-r||abs(z)>308-r)return true
- return obstacles.some(o=>(!camera||!o.counter)&&abs(x-o.x)<o.w+r&&abs(z-o.z)<o.d+r)
+ if(x< -300.6+r||x>329-r||abs(z)>300.6-r)return true
+ return bins.get(Math.floor(x/12)*1000+Math.floor(z/12))?.some(o=>(!camera||!o.counter&&!o.prop)&&abs(x-o.x)<o.w+r&&abs(z-o.z)<o.d+r)
 }
 export function texture(w,h,draw){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -60,62 +70,58 @@ export class Batch {
 export const lit=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),flat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
 export function city(scene,low){
  const details=[]
- const sky=new T.Mesh(new T.SphereGeometry(780,48,32),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 V; void main(){V=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec3 V;
- void main(){
- vec3 d=normalize(V);float h=max(0.,d.y);
- vec3 c=mix(vec3(1.,.69,.46),vec3(.97,.42,.49),smoothstep(.0,.19,h));
- c=mix(c,vec3(.37,.29,.62),smoothstep(.14,.5,h));
- c=mix(c,vec3(.09,.16,.40),smoothstep(.45,1.,h));
- float r=length(d-normalize(vec3(.24,.13,-1.)));
- c+=vec3(1.,.38,.08)*.27*exp(-r*6.);
- c=mix(c,vec3(1.,.97,.66),1.-smoothstep(.066,.067,r));
- gl_FragColor=vec4(c,1.);}`}))
- scene.add(sky);scene.fog=new T.FogExp2(0xffad94,.00455)
- scene.add(new T.HemisphereLight(0xfff2fa,0xd4a4ee,1.68))
- const sun=new T.DirectionalLight(0xffd4a0,2.02);sun.position.set(70,78,-55);scene.add(sun)
+ const sky=horizon(scene);scene.fog=new T.FogExp2(0xdf9487,.00375)
+ scene.add(new T.HemisphereLight(0xffedfd,0xb296de,1.43))
+ const sun=new T.DirectionalLight(0xffdbab,2.45);sun.position.set(70,78,-55);scene.add(sun)
  const asphalt=texture(256,256,(g,w,h)=>{
-  for(let i=0;i<w*h;i++){let s=rng()*16;g.fillStyle='rgb('+(56+s)+','+(54+s)+','+(76+s)+')';g.fillRect(i%w,i>>8,1,1)}
+  for(let i=0;i<w*h;i++){let s=rng()*25;g.fillStyle='rgb('+(42+s)+','+(42+s)+','+(57+s)+')';g.fillRect(i%w,i>>8,1,1)}
  })
  function plane(x,y,z,w,d,color,map,repeat=1){
   const obj=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({color,map:map||null}))
   if(map)map.repeat.set(repeat,repeat)
   obj.rotation.x=-PI/2;obj.position.set(x,y,z);scene.add(obj);return obj
  }
- plane(0,0,0,615,617,0xffffff,asphalt,55)
- plane(317,-.08,0,39,618,0xffca90)
+ const pavement=plane(0,0,0,615,617,0xffffff,asphalt,55)
+ pavement.material=new T.MeshPhongMaterial({map:asphalt,color:0xddd8ef,specular:0x424052,shininess:14})
+ pavement.receiveShadow=true
+ plane(317,-.08,0,39,618,0xe7ae83)
  const water=texture(1024,512,g=>{
   g.fillStyle='#3f98ae';g.fillRect(0,0,1024,512)
   for(let i=0;i<1750;i++){g.fillStyle=pick(['#6aaaae','#4988a8','#9cc5c1','#f6ceab']);g.fillRect(rng()*1024,rng()*512,rng()*35,1+rng()*2)}
  })
- plane(0,-.57,0,2400,2400,0xffffff,water,22)
- const facades=[0,1,2,3].map(style=>{
-  let t=texture(256,256,g=>{
-   g.fillStyle='#fff8ef';g.fillRect(0,0,256,256)
-   for(let i=0;i<4;i++)for(let j=0;j<4;j++){
-    let x=i*64,y=j*64,a=style===1?2:9,b=style===2?16:9
-    g.fillStyle='#68647f';g.fillRect(x+a,y+b,64-2*a,42)
-    g.fillStyle=pick(['#364363','#425d79','#2e5068','#ffce93','#607a91','#524e74']);g.fillRect(x+a+2,y+b+4,60-2*a,36)
-    g.fillStyle='#ffffff45';g.fillRect(x+a+2,y+b+4,60-2*a,3);g.fillRect(x+31,y+b,2,40)
-    if(style===3){g.fillStyle='#494560';g.fillRect(x,y+49,64,9);g.fillStyle='#fff7f0';g.fillRect(x,y+45,64,6)}
-   }
-  });return new T.MeshLambertMaterial({map:t,vertexColors:true,side:T.DoubleSide})
+ const ocean=plane(0,-.5,0,1600,1600,0x6b6181,water,19)
+ ocean.material.fog=false
+ const atlas=window.cityAtlas
+ const tiles=[0,1,2,3].map(i=>{
+  const w=atlas.width/2,h=atlas.height/2
+  let map=texture(768,768,g=>g.drawImage(atlas,(i%2)*w+4,Math.floor(i/2)*h+6,w-8,h-12,0,0,768,768))
+  map.anisotropy=low?1:4
+  return new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide})
  })
+ const facades=[tiles[2],tiles[3],tiles[3],tiles[2]]
+ const glass=new Batch(),food=new Batch()
+ const frond=texture(256,256,g=>{
+  g.strokeStyle='#fff';g.lineWidth=5
+  g.beginPath();g.moveTo(0,255);g.lineTo(256,255);g.stroke()
+  for(let i=0;i<26;i++){
+   let t=i/26,x=t*256
+   g.beginPath();g.moveTo(x,256);g.quadraticCurveTo(x+6,40,x+20,2+(i*33)%37);g.lineTo(x+12,256);g.fillStyle='white';g.fill()
+  }
+ })
+ const leafMat=new T.MeshLambertMaterial({map:frond,vertexColors:true,side:T.DoubleSide,alphaTest:.36})
  let b=new Batch(),mark=new Batch(),leaves=new Batch(),sh=new Batch()
  function stripe(x,y,z,w,h,d,col){mark.face([x-w/2,y,z+d/2],[x+w/2,y,z+d/2],[x+w/2,y,z-d/2],[x-w/2,y,z-d/2],col)}
  const shade=(x,z,w,d,h=.035)=>sh.face([x-w,h,z-d],[x-w,h,z+d],[x+w,h,z+d],[x+w,h,z-d],0x241633)
  function palm(x,z,height=7+rng()*4){
-  b.box(x,height/2,z,.34,height,.34,0x935e50)
-  b.box(x,.48,z,.54,1,.54,0x634545)
+  obstacles.push({x,z,w:.255,d:.255,prop:true})
+  b.tube(x,height/2,z,.35,height,.35,0x77534b)
+  b.tube(x,.48,z,.54,1,.54,0x634545)
   for(let i=0;i<(low?8:11);i++){
    let a=i*2.4,r=(2+rng()*2)*height/9,s=sin(a),c=cos(a),h=height+rng()*.6,dy=i%2?.35:1.25
    let col=pick([0x106658,0x218265,0x317859,0x18475a,0x175254])
    const pt=(f,o)=>[x+s*r*f+c*o,h+sin(f*PI)*.8+f*(dy-1.42)-abs(o)*.53,z+c*r*f-s*o]
-   if(low){
-    leaves.face(pt(0,0),pt(.48,.56),pt(1,0),pt(.48,-.56),col)
-   }else for(let j of [-1,1])for(let k=0;k<3;k++){
-    let t=k/3,l=t+1/3
+   for(let j of [-1,1])for(let k=0;k<(low?2:3);k++){
+    let t=k/(low?2:3),l=t+1/(low?2:3)
     leaves.face(pt(t,0),pt(l,0),pt(l,.57*j*sin(l*PI)),pt(t,.57*j*sin(t*PI)),col)
    }
   }
@@ -132,7 +138,7 @@ export function city(scene,low){
  function sign(x,y,z,text,color,angle=0,width=10){
   const t=texture(512,128,g=>{
    g.fillStyle='#231c3a';g.fillRect(0,0,512,128);g.fillStyle='#'+color.toString(16).padStart(6,'0')
-   g.fillRect(4,5,504,4);g.fillRect(4,119,504,4);g.textAlign='center';g.font='italic 900 84px sans-serif';g.fillText(text,256,94,475)
+   g.fillRect(4,5,504,4);g.fillRect(4,119,504,4);g.textAlign='center';g.font='italic 82px display, sans-serif';g.shadowBlur=16;g.shadowColor=g.fillStyle;g.fillText(text,256,97,472)
   })
   let o=new T.Mesh(new T.PlaneGeometry(width,width*.25),new T.MeshBasicMaterial({map:t}));o.rotation.y=angle;o.position.set(x,y,z);scene.add(o)
  }
@@ -144,7 +150,30 @@ export function city(scene,low){
   }
   solid(x-14,z,20,29,6,0xe7a5a4)
   b.box(x, .145,z,10,.06,29,0xf5d7b1)
-  b.box(x-9.5,5.82,z,29,.48,30,0xffc6b0)
+  b.box(x-9.5,5.82,z,29,.48,30,0x5a4a66)
+  for(let i=-4;i<=4;i++)b.box(x+i,.18,z,.025,.016,7.8,0xad9389)
+  for(let i=-3;i<=3;i++)b.box(x,.18,z+i,9,.015,.024,0xa8918e)
+  for(let k of [-2,0,2])mark.box(x,5.51,z+k,7,.075,.22,0xfff4d0)
+  for(let k of [-1,1]){
+   const Z=z+9.25*k,X=x+5.153
+   glass.face([X,.62,Z+4.7],[X,.62,Z-4.7],[X,3.98,Z-4.7],[X,3.98,Z+4.7],0xffffff,2,1)
+   const A=z+3.14*k
+   food.face([x-3,.3,A],[x+3.7,.3,A],[x+3.7,2.94,A],[x-3,2.94,A],0xffffff,2.3,1)
+   obstacles.push({x:x+.35,z:z+k*3.58,w:3.42,d:.47})
+  }
+  food.face([x-3.76,.2,z+3.5],[x-3.76,.2,z-3.5],[x-3.76,2.65,z-3.5],[x-3.76,2.65,z+3.5],0x9999ae,2.6,1)
+  b.box(x+5.5,4.75,z,1.42,1.57,29.8,0x291e35)
+  b.box(x+5.9,4.02,z,1.75,.16,29.8,0x20172a)
+  mark.box(x+6.8,4.04,z,.09,.075,29.9,color)
+  for(let i of [-1,1]){
+   const Z=z+i*4.47
+   b.box(x+5.28,2.06,Z,.72,4.1,.86,0x1e2535)
+   for(let j of [-.24,.24])mark.box(x+5.65,2.12,Z+j,.025,3.86,.054,color)
+   b.box(x+5.65,.48,z+i*7,1.18,.93,3.5,0x734c54)
+   obstacles.push({x:x+5.65,z:z+i*7,w:.61,d:1.8})
+   for(let k=0;k<13;k++)b.ball(x+5.65+.33*sin(k*2),1.02+.22*sin(k),z+i*7-1.5+k*.25,.75,.98,.8,k%2?0x25765b:0x315749)
+  }
+  for(let k of [-1,1])for(let i=0;i<3;i++)mark.box(x+6.24,4.51+i*.21,z+k*9.5,.038,.066,8.6,color)
   b.box(x-8,6.58,z,16,1.1,18,0xbe838e)
   for(let s of [-1,1]){
    solid(x+.3,z+s*9.25,9.4,10.5,5.75,0xebbbad)
@@ -176,16 +205,21 @@ export function city(scene,low){
   o.cash=cash.mesh();scene.add(o.cash)
   for(let s of [-1,1])mark.box(x+5.29,.56,z+s*9.3,.17,.16,10.6,color)
   mark.box(x+5.29,5.72,z,.17,.16,29.6,color)
-  sign(x+6.1,4.79,z,name.toUpperCase(),color,PI/2)
+  sign(x+6.84,4.89,z,name.toUpperCase(),color,PI/2,8.1)
   sign(x-3.69,3.96,z,'CASHIER',0xffd15e,PI/2,5.6)
  }
  function building(f,x,z,w,d,h,style){
   let a=x-w/2,c=x+w/2,y=z-d/2,t=z+d/2,L=4
   const tint=pick([0xffdad0,0xf9f1e4,0xc1e6e7,0xf5b0a9,0xd3bfdf,0xffdfaa])
   let accent=pick(neon)
-  obstacles.push({x,z,w:w/2,d:d/2})
+  obstacles.push({x,z,w:w/2+.23,d:d/2+.23})
   shade(x-1.4,z+.8,w/2+1.6,d/2+1)
   b.box(x,2,z,w,4,d,0x363251)
+  for(let s of [-1,1]){
+   const Z=z+s*(d/2+.015),X=x+s*(w/2+.015)
+   glass.face([a,.18,Z],[c,.18,Z],[c,3.55,Z],[a,3.55,Z],0xaba4bc,Math.round(w/5),1)
+   glass.face([X,.18,y],[X,.18,t],[X,3.55,t],[X,3.55,y],0xaca4c2,Math.round(d/5),1)
+  }
   b.box(x,L,z,w+.75,.52,d+.75,tint)
   mark.box(x,L-.41,z,w+.76,.19,d+.76,accent)
   for(let s of [-1,1]){
@@ -217,6 +251,7 @@ export function city(scene,low){
    }
    for(let s of [-1,1]){
     let x=r+s*10.1,t=z+s*10.1
+    obstacles.push({x,z:t,w:.15,d:.15,prop:true})
     b.box(x,3,t,.15,6,.15,0x39314c);b.box(x-s*2.9,5.93,t,5.8,.13,.13,0x39314c)
     b.box(x-s*5.5,5.44,t,.56,1.43,.47,0x282440)
     for(let k=0;k<3;k++)mark.box(x-s*5.5,5.93-k*.48,t,.32,.3,.49,[0xff4462,0x99654e,0x49ecc5][k])
@@ -235,6 +270,7 @@ export function city(scene,low){
    b.box(x+s*38.9,.14,z,.23,.13,77.9,0xffdfca)
    b.box(x,.14,z+s*38.9,77.9,.13,.23,0xffdfca)
    for(let k of [-16,16]){
+    obstacles.push({x:x+k,z:z+s*36.5,w:.15,d:.15,prop:true})
     b.box(x+k,3.2,z+s*36.5,.13,6.4,.13,0x433859)
     b.box(x+k,6.36,z+s*38,.13,.13,3,0x433859)
     mark.box(x+k,6.3,z+s*39.5,.65,.19,1.2,0xffefa2)
@@ -256,15 +292,15 @@ export function city(scene,low){
    }
    scene.add(f.mesh(facades[style]))
   }
-  const pieces=[b.mesh(),mark.mesh(flat),leaves.mesh(lit)]
+  const pieces=[b.mesh(),mark.mesh(flat),leaves.mesh(leafMat)]
   scene.add(...pieces);details.push({x,z,pieces})
   b=new Batch();mark=new Batch();leaves=new Batch()
  }
- b.box(303,.06,0,12,.12,616,0xe8bda9)
+ b.box(303,.06,0,12,.12,616,0xbd9488)
  for(let j=-302;j<306;j+=14){
   palm(300,j,8+rng()*4)
   if(j%3===0){
-   let col=pick(neon);b.tube(316,1.36,j,.09,2.72,.09,0xdbcda6)
+   obstacles.push({x:316,z:j,w:.15,d:.15,prop:true},{x:317,z:j+1,w:1.15,d:.39,prop:true});let col=pick(neon);b.tube(316,1.36,j,.09,2.72,.09,0xdbcda6)
    b.add(new T.ConeGeometry(2.1,.88,10),316,2.62,j,1,1,1,col)
    b.box(317,.23,j+1,2.3,.32,.75,0xffdfc8)
   }
@@ -276,6 +312,20 @@ export function city(scene,low){
   ramps.push({x,z});b.box(x,.75,z,4.6,.22,8.2,0x58445b,.19)
   for(let n=-3;n<4;n+=1.25)for(let s of [-1,1])mark.box(x+s*.89,.91-n*.19,z+n,2.15,.055,.39,0xffc446,.19,-s*.46)
  }
- scene.add(b.mesh(),mark.mesh(flat),leaves.mesh(lit),sh.mesh(new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.26,depthWrite:false,side:T.DoubleSide})))
- return {sky,water,details}
+ scene.add(b.mesh(),mark.mesh(flat),leaves.mesh(leafMat),sh.mesh(new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.26,depthWrite:false,side:T.DoubleSide})))
+ scene.add(glass.mesh(tiles[0]),food.mesh(tiles[1]))
+ streetscape(scene,low)
+ indexWorld()
+ if(!low){
+  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
+  Object.assign(sun.shadow.camera,{left:-54,right:54,bottom:-54,top:54,near:.5,far:230})
+  sun.shadow.bias=-.00022;sun.shadow.normalBias=.032
+  scene.add(sun.target)
+  scene.traverse(o=>{if(o.isMesh&&!o.material.transparent&&o!==sky){
+   if(o.material===lit||o.material===leafMat||tiles.includes(o.material))o.castShadow=true
+   if(o.material===lit)o.receiveShadow=true
+  }})
+ }
+ const reflection=puddles(scene,low)
+ return {sky,water,details,sun,reflection}
 }

@@ -1,3 +1,4 @@
+import {paintwork} from './finish.js'
 import * as T from 'three'
 import {Batch,lit,flat,texture,PI,sin,cos,pick} from './world.js'
 const tire=0x171627,glass=0x22213b,steel=0xa2aec4,white=0xfff5de
@@ -68,12 +69,12 @@ function coachwork(c,type){
   b.box(0,1.6,0,1.55,.12,.34,glass)
   for(let s of [-1,1])b.box(s*1.006,.678,0,.044,.45,1.96,white)
  }
- return [b.mesh(),l.mesh(flat)]
+ return [b.mesh(paintwork()),l.mesh(flat)]
 }
 export function car(scene,x,z,a,color,type=0){
  const obj=new T.Group(),key=color+'-'+type
  if(!styles.has(key))styles.set(key,coachwork(color,type))
- for(let part of styles.get(key))obj.add(part.clone())
+ for(let part of styles.get(key)){const copy=part.clone();copy.castShadow=true;copy.receiveShadow=true;obj.add(copy)}
  const shade=shadow(obj,3.9,6.8),beacons=[]
  if(type===3)for(let s of [-1,1]){
   let b=new T.Mesh(new T.BoxGeometry(.63,.2,.32),new T.MeshBasicMaterial({color:s===1?0xff2455:0x2288ff}))
