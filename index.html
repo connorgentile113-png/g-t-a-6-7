@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1d1232">
+<title>G_T_A  6 (7)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#211634;color:#fff;font-family:ui,Impact,sans-serif;user-select:none;touch-action:none}
+button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:.65em;transition:transform .16s,background .16s}
+button:focus-visible{outline:3px solid #58f7ef;outline-offset:5px}button:hover{transform:translateY(-2px);color:#ffdc61}button:active{transform:scale(.96)}button:disabled{opacity:.68;cursor:wait}button svg{width:1.15em;height:1.15em;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+#scene,#title,#hud,#modal,#flash,#cover,#title:after{position:fixed;inset:0;width:100%;height:100%}
+#title{background:linear-gradient(#452952,#cb5972 56%,#211532);z-index:3}
+#cover{object-fit:cover;object-position:68% 18%;opacity:0;transition:opacity .25s}
+#title:after{content:'';background:linear-gradient(90deg,#100d29a6,#1e133234 38%,transparent 64%),linear-gradient(0deg,#100c2585,transparent 25%);pointer-events:none}
+#home{position:absolute;z-index:1;left:7.3%;top:49.5%;width:min(33vw,59vh);transform:translateY(-50%);font-size:min(3.3vw,5.9vh);text-align:center}
+#logo{transform:rotate(-6deg) skew(-6deg);position:relative;height:7.15em;margin-bottom:1.12em;filter:drop-shadow(0 .12em 0 #160e28) drop-shadow(0 .08em 0 #160e28)}
+#logo .word{font:400 3.78em/1 display,Impact,sans-serif;position:absolute;top:0;left:0;right:0;letter-spacing:-.026em;color:#fff6db;-webkit-text-stroke:.075em #180d26;paint-order:stroke fill;white-space:nowrap;text-shadow:.025em .04em 0 #28d6c7,.042em .065em #170f2c}
+#logo .word span{font-size:.53em;display:inline-block;transform:translateY(-.14em);margin:0 .025em}
+#logo .num{font:400 3.42em/1 brush,cursive;position:absolute;top:.89em;left:0;right:0;color:#ff3881;white-space:nowrap;letter-spacing:-.038em;-webkit-text-stroke:.09em #180d26;paint-order:stroke fill;text-shadow:.025em .042em 0 #831845;transform:rotate(-3deg) skew(-6deg)}
+#logo .num span{font-size:.81em;vertical-align:.05em}
+#logo svg{position:absolute;width:88%;height:16%;bottom:-.32em;left:9%;overflow:visible}
+#menu{width:79%;margin:auto;display:grid;gap:.28em}
+.action{width:100%;height:2.51em;font:400 clamp(20px,min(2vw,3.5vh),36px)/1 display,Impact,sans-serif;text-transform:uppercase;letter-spacing:.055em;transform:skew(-8deg);box-shadow:0 .15em 0 #170d29;background:#ffdb54;color:#21132f}
+.action:hover{background:#fff0a1;color:#1d1533;transform:skew(-8deg) translateY(-3px)}.action:active{transform:skew(-8deg) translateY(2px)}
+.action svg{width:1em;height:1em}.action span,.action svg{transform:skew(8deg)}
+.secondary{color:white;background:#181125db;border:2px solid #ffffffa8;font-family:ui,sans-serif;letter-spacing:.065em;height:2.42em;font-size:clamp(18px,min(1.65vw,3vh),30px)}.secondary:hover{background:#332342;color:#fff}
+#tools{position:fixed;z-index:6;top:max(21px,3.7vh);right:3vw;display:flex;gap:11px}
+.circle{border:1px solid #ffffff73;border-radius:50%;background:#19132ac9;width:45px;height:45px;font-size:19px}.circle:hover{background:#352046}
+#status{position:absolute;left:0;right:0;top:102%;font:17px/1.4 ui,sans-serif;text-shadow:1px 1px 4px #111}
+#modal{background:#110c22c9;z-index:5;backdrop-filter:blur(7px);display:grid;place-items:center}
+#panel{position:relative;background:#211832f5;padding:clamp(19px,4vh,40px) clamp(20px,4vw,48px);width:min(465px,93vw);max-height:94vh;overflow:auto;border-top:4px solid #ff417c;box-shadow:0 14px 50px #130923b8}
+h1{margin:0 0 .5em;font:400 clamp(32px,5vh,48px)/1.3 display,sans-serif;text-transform:uppercase;font-style:italic;color:#fff6dc}
+#close{position:absolute;right:18px;top:18px;font-size:19px;padding:5px}
+#content{font-size:clamp(17px,2.7vh,22px)}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:.39em 0;border-bottom:1px solid #ffffff1f}.row b{color:#62edd6;font-weight:400;text-align:right}
+#actions{display:grid;gap:13px;margin-top:22px}#actions .action{font-size:21px}
+#hud{pointer-events:none;text-shadow:1px 2px 5px #101027aa;font-size:20px}
+#task{position:absolute;left:3vw;top:4vh;padding:11px 23px 13px 16px;min-width:226px;max-width:50vw;background:linear-gradient(100deg,#150e29ed,#1a1130a8);border-left:5px solid #ffdc5c;transform:skew(-5deg)}
+#job{font:400 24px display,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#ffdf69}
+#objective{font-size:19px}#distance{color:#77ffe8;margin-left:8px}
+#bank{position:absolute;right:3vw;top:calc(max(21px,3.7vh) + 53px);text-align:right}
+#money{font:400 30px display,sans-serif;color:#87ffcc;letter-spacing:.045em;-webkit-text-stroke:3px #1c1430;paint-order:stroke fill}
+#stars{font:25px sans-serif;color:#ffda56;letter-spacing:3px;-webkit-text-stroke:1px #29132d}
+#nav{position:absolute;left:3vw;bottom:4vh;display:grid;justify-items:center;gap:7px}
+#map{border-radius:50%;border:4px solid #21182e;box-shadow:0 0 0 2px #fff9,0 5px 20px #110c2544;width:clamp(125px,22vh,195px);height:auto;background:#282239;pointer-events:auto;cursor:pointer}
+#place{font:21px brush,cursive;transform:rotate(-4deg);color:#fff6e2}
+#meters{position:absolute;right:3vw;bottom:4.6vh;text-align:right;min-width:158px}
+#speed{font:italic 55px display,sans-serif;letter-spacing:.01em}#unit{padding-left:7px;color:#ffdc60;font-style:italic}
+#condition{font-size:16px;letter-spacing:.06em;text-transform:uppercase}
+.track{background:#20192cbf;margin-top:5px;height:9px;transform:skew(-14deg);padding:2px}#life{background:#54efcb;height:100%;display:block}
+#tip,#toast,#pointer{position:absolute;left:50%;transform:translateX(-50%);background:#161126d6;border-radius:4px;padding:7px 15px;text-align:center;white-space:nowrap}
+#tip{bottom:5vh;font-size:18px}#toast{top:23%;font:italic 28px display,sans-serif;color:#ffe279;white-space:normal;width:max-content;max-width:90vw}
+#pointer{transform:translate(-50%,-100%);background:#ffda54;color:#21152f;text-shadow:none;font-size:18px;padding:3px 9px}#pointer:after{position:absolute;content:'';top:100%;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top-color:#ffda54}
+#mirror{position:absolute;left:50%;transform:translateX(-50%);top:2.7vh;width:min(27vw,320px);aspect-ratio:3.65;outline:4px solid #1e162c;border:1px solid #ffffff80;box-shadow:0 6px 16px #100b2380}#chase.below{top:calc(2.7vh + min(7.4vw,88px) + 5px);font-size:16px;width:min(27vw,320px);padding:3px 9px 6px}
+#lights{position:absolute;inset:0;box-shadow:inset 64px 0 80px -29px #145bff,inset -64px 0 80px -29px #ff194e;opacity:0}#chase{position:absolute;top:5vh;left:50%;width:min(30vw,255px);transform:translateX(-50%) skew(-5deg);text-align:center;text-transform:uppercase;font-size:20px;letter-spacing:.045em;background:#1b132cdd;padding:7px 13px 10px}#escape{display:block;height:100%}@media(max-width:800px){#chase{top:98px;width:190px;font-size:15px}}
+#flash{box-shadow:inset 0 0 100px #fc2658;opacity:0;transition:opacity .3s}
+#touch{display:none}#bigmap{width:100%;display:block}
+@media(pointer:coarse){
+ #touch{position:absolute;bottom:3vh;left:3vw;right:3vw;display:flex;justify-content:space-between;pointer-events:none}
+ #touch div{display:flex;align-items:end;gap:7px}#touch button{pointer-events:auto;width:clamp(48px,7vw,75px);height:clamp(48px,7vw,75px);background:#17142cba;border:1px solid #fff8;border-radius:40%;font-size:18px}
+ #touch button:active{background:#ff4477}#tip{display:none}#nav,#meters{bottom:calc(5vh + clamp(48px,7vw,75px))}#map{width:clamp(82px,22vh,146px)}#place{font-size:15px}
+ #speed{font-size:35px}#meters{min-width:105px}#unit,#condition{font-size:14px}
+}
+@media(max-width:750px),(max-height:540px){
+ #tools{gap:6px;top:12px}.circle{width:35px;height:35px;font-size:16px}
+ #task{top:14px;padding:6px 9px;min-width:0;max-width:55vw}#job{font-size:17px}#objective,#distance{font-size:15px}#bank{top:50px}#money{font-size:21px}#stars{font-size:19px}
+ #toast{font-size:20px;top:31%}#modal{z-index:8}
+}
+@media(max-aspect-ratio:4/5){
+ #cover{object-position:73% 50%}#home{width:min(71vw,39vh);font-size:min(7.1vw,3.9vh);top:auto;bottom:8%;left:9%;transform:none}
+ #title:after{background:linear-gradient(0deg,#140b24d9,transparent 68%)}#menu{margin-left:7%;gap:.45em}
+ #logo{margin-bottom:1em}#menu .action{font-size:23px}#menu .secondary{font-size:19px}
+}
+@media(max-height:480px) and (orientation:landscape){#home{width:55vh;font-size:5.5vh}#menu .action{font-size:4.3vh}#menu .secondary{font-size:4vh}}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<section id="title">
+<img id="cover" alt="">
+<div id="home">
+<div id="logo" role="img" aria-label="G_T_A  6 (7)">
+<div class="word">G<span>_</span>T<span>_</span>A</div>
+<div class="num">6 <span>(7)</span></div>
+<svg viewBox="0 0 420 55" preserveAspectRatio="none"><path d="M5 39Q144 -4 415 12L381 19 403 22Q189 19 23 51L63 37Z" fill="#ff3981" stroke="#190f2b" stroke-width="8" stroke-linejoin="round"/><path d="M21 40Q142 7 388 13Q171 13 21 40" fill="#ff9aab"/></svg>
+</div>
+<div id="menu">
+<button class="action" id="start" disabled><svg viewBox="0 0 24 24"><path d="M5 3v18l15-9z" fill="currentColor"/></svg><span>Start Heist</span></button>
+<button class="action secondary" id="help"><svg viewBox="0 0 24 24"><path d="M8 6h8q4 0 5 5l1 5q0 5-4 2l-3-3H9l-3 3q-4 3-4-2l1-5q1-5 5-5Z"/><path d="M6 11h4m-2-2v4m7-2h.1m2.4-2h.1"/></svg><span>Controls</span></button>
+</div><div id="status" role="status">Loading the city…</div></div>
+</section>
+<section id="hud" hidden>
+<div id="flash"></div>
+<div id="mirror" hidden></div><div id="lights"></div><div id="chase" hidden><span id="alert"></span><div class="track"><i id="escape"></i></div></div>
+<div id="task"><div id="job"></div><span id="objective"></span><span id="distance"></span></div>
+<div id="bank"><div id="money"></div><div id="stars"></div></div>
+<div id="nav"><canvas id="map" width="380" height="380" title="City map (M)"></canvas><div id="place"></div></div>
+<div id="meters"><span id="speed"></span><span id="unit">MPH</span><div id="condition"></div><div class="track"><span id="life"></span></div></div>
+<div id="tip"></div><div id="toast" hidden></div><div id="pointer" hidden></div>
+<div id="touch"><div><button data-k="a">◀</button><button data-k="d">▶</button></div><div><button data-k="e">Exit</button><button data-k=" ">Brake</button><button data-k="s">▼</button><button data-k="w">▲</button></div></div>
+</section>
+<div id="tools">
+<button class="circle" id="pause" aria-label="Pause" title="Pause (Esc)" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
+<button class="circle" id="sound" title="Toggle sound" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5z"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button class="circle" id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</div>
+<div id="modal" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><button id="close" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button><h1 id="heading"></h1><div id="content"></div><div id="actions"></div></div></div>
+<script>
+const $=id=>document.getElementById(id)
+const revision="a07e65413765a56f89a93e4e627830c0098da758"
+const repo='connorgentile113-png/g-t-a-6-7'
+const bases=["localhost","127.0.0.1"].includes(location.hostname)&&location.search==="?local"?['./assets/']:['https://cdn.jsdelivr.net/gh/'+repo+'@'+revision+'/assets/','https://raw.githubusercontent.com/'+repo+'/'+revision+'/assets/']
+async function asset(file){
+ for(const base of bases)try{
+  const r=await fetch(base+file,{signal:AbortSignal.timeout(14000)})
+  if(r.ok)return await r.blob()
+ }catch{}
+ throw Error(file)
+}
+async function boot(){
+ try{
+  const font=(name,file)=>asset(file+'.woff2').then(async b=>{const f=new FontFace(name,await b.arrayBuffer());document.fonts.add(await f.load())})
+  const cover=asset('coast.webp').then(b=>{$('cover').onload=()=>$('cover').style.opacity=1;$('cover').src=URL.createObjectURL(b)})
+  const game=asset('game.js')
+  await Promise.all([cover,font('display','display'),font('brush','brush'),font('ui','ui'),game])
+  const script=document.createElement('script')
+  script.src=URL.createObjectURL(new Blob([await game],{type:'text/javascript'}))
+  script.onerror=()=>{$('status').textContent='Game unavailable. Reload to retry.'}
+  document.body.appendChild(script)
+ }catch(e){$('status').textContent='Couldn’t load '+e.message+'. Check your connection and reload.'}
+}
+boot()
+</script>
+</body></html>
