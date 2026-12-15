@@ -73,6 +73,21 @@ h1{margin:0 0 .5em;font:400 clamp(32px,5vh,48px)/1.3 display,sans-serif;text-tra
  #logo{margin-bottom:1em}#menu .action{font-size:23px}#menu .secondary{font-size:19px}
 }
 @media(max-height:480px) and (orientation:landscape){#home{width:55vh;font-size:5.5vh}#menu .action{font-size:4.3vh}#menu .secondary{font-size:4vh}}
+#modal.cartography{background:#100e21df}
+.cartography #panel{width:min(1170px,96vw);padding:20px 26px;background:#17162a;border-color:#51efd9;overflow:auto;box-shadow:0 16px 80px #090721cc}
+.cartography #heading,.cartography #actions{display:none}
+.cartography #content{display:flex;gap:24px;align-items:stretch}
+.mapframe{position:relative;flex:0 0 min(80vh,59vw,720px);align-self:center;overflow:hidden;border-radius:5px;border:1px solid #91b7c65c}
+#bigmap{cursor:crosshair;touch-action:none}.mapZoom{position:absolute;left:12px;bottom:12px;display:flex;gap:5px}.mapZoom button{border:1px solid #fff5;background:#12142aea;width:38px;height:37px;font-size:23px;border-radius:5px}
+.legend{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.legend h1{font-size:clamp(28px,4.1vh,55px);margin-bottom:0}.legend p{color:#cdd4e5;margin:.3em 0 .75em;font-size:clamp(15px,2.25vh,21px)}
+#targets{display:grid;gap:4px}.store{justify-content:start;border:1px solid #79739d50;background:#25263f;border-radius:4px;padding:clamp(3px,1vh,12px) 10px;font-size:clamp(16px,2.5vh,23px)}.store i{background:#ffa457;color:#141528;border-radius:50%;width:1.3em;line-height:1.3em;font-style:normal}.store b{color:#73f1d4;margin-left:auto;font-weight:normal}.store.active{border-color:#ffdb54;color:#ffdb54}.store.active i{background:#ffdb54}
+.key{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:17px;margin:14px 0;color:#c9d7ee}.key b{color:#78d5ff}.key span:nth-child(2) b{color:#ff596e}.key span:nth-child(3) b{color:#63fbd1}.key span:nth-child(4) b{color:#9fafff}.legend .action{font-size:20px}#clearNav{margin-bottom:10px;font-size:18px;color:#ff79bf}
+#reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:18px;height:18px;border:2px solid #ffffffe0;box-shadow:0 0 3px #0009,inset 0 0 3px #0009;border-radius:50%;display:grid;place-items:center}#reticle:after{content:"";width:4px;height:4px;background:white;border-radius:50%}
+#weapon{position:absolute;right:3vw;bottom:calc(4.6vh + 88px);text-align:right;border-right:3px solid #64fce5;padding:6px 12px;background:linear-gradient(90deg,#17132a88,#17132add);font-size:18px}#weapon strong{color:#7fffea;font-weight:400}#weapon small{font-size:15px;color:#ddd;display:block}
+#policeTags{position:absolute;inset:0;overflow:hidden}#policeTags span{position:absolute;transform:translate(-50%,-100%);background:#10294fea;padding:3px 7px;border-radius:3px;border-bottom:3px solid #5ac2ff;font-size:15px;white-space:nowrap}#policeTags span.hot{background:#701838e8;border-color:#ff3b68}
+@media(max-width:750px){.cartography #content{flex-direction:column;gap:12px}.mapframe{width:min(81vw,52vh);flex:auto}.cartography #panel{padding:12px}.legend h1{display:none}#targets{grid-template-columns:1fr 1fr}.store{font-size:15px;padding:4px;gap:4px}.key{font-size:14px;margin:8px 0}.legend p{margin:.15em}.cartography #close{z-index:2;top:4px;right:2px;background:#12142a}}
+@media(pointer:coarse){#weapon{bottom:calc(5vh + 135px)}#weapon small{display:none}#touch button[data-k="f"]{background:#186362cb}#touch{left:1vw;right:1vw}#touch button{width:clamp(40px,6.7vw,68px)}}
 </style>
 </head>
 <body>
@@ -91,14 +106,14 @@ h1{margin:0 0 .5em;font:400 clamp(32px,5vh,48px)/1.3 display,sans-serif;text-tra
 </div><div id="status" role="status">Loading the city…</div></div>
 </section>
 <section id="hud" hidden>
-<div id="flash"></div>
+<div id="policeTags"></div><div id="reticle"></div><div id="weapon"></div><div id="flash"></div>
 <div id="mirror" hidden></div><div id="lights"></div><div id="chase" hidden><span id="alert"></span><div class="track"><i id="escape"></i></div></div>
 <div id="task"><div id="job"></div><span id="objective"></span><span id="distance"></span></div>
 <div id="bank"><div id="money"></div><div id="stars"></div></div>
 <div id="nav"><canvas id="map" width="380" height="380" title="City map (M)"></canvas><div id="place"></div></div>
 <div id="meters"><span id="speed"></span><span id="unit">MPH</span><div id="condition"></div><div class="track"><span id="life"></span></div></div>
 <div id="tip"></div><div id="toast" hidden></div><div id="pointer" hidden></div>
-<div id="touch"><div><button data-k="a">◀</button><button data-k="d">▶</button></div><div><button data-k="e">Exit</button><button data-k=" ">Brake</button><button data-k="s">▼</button><button data-k="w">▲</button></div></div>
+<div id="touch"><div><button data-k="a">◀</button><button data-k="d">▶</button></div><div><button data-k="q">Swap</button><button data-k="f">Fire</button><button data-k="e">Exit</button><button data-k=" ">Brake</button><button data-k="s">▼</button><button data-k="w">▲</button></div></div>
 </section>
 <div id="tools">
 <button class="circle" id="pause" aria-label="Pause" title="Pause (Esc)" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
@@ -108,7 +123,7 @@ h1{margin:0 0 .5em;font:400 clamp(32px,5vh,48px)/1.3 display,sans-serif;text-tra
 <div id="modal" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><button id="close" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button><h1 id="heading"></h1><div id="content"></div><div id="actions"></div></div></div>
 <script>
 const $=id=>document.getElementById(id)
-const revision="a07e65413765a56f89a93e4e627830c0098da758"
+const revision="011ca1199c4842619366ea662646d49feae7a11a"
 const repo='connorgentile113-png/g-t-a-6-7'
 const bases=["localhost","127.0.0.1"].includes(location.hostname)&&location.search==="?local"?['./assets/']:['https://cdn.jsdelivr.net/gh/'+repo+'@'+revision+'/assets/','https://raw.githubusercontent.com/'+repo+'/'+revision+'/assets/']
 async function asset(file){
@@ -123,7 +138,9 @@ async function boot(){
   const font=(name,file)=>asset(file+'.woff2').then(async b=>{const f=new FontFace(name,await b.arrayBuffer());document.fonts.add(await f.load())})
   const cover=asset('coast.webp').then(b=>{$('cover').onload=()=>$('cover').style.opacity=1;$('cover').src=URL.createObjectURL(b)})
   const game=asset('game.js')
-  await Promise.all([cover,font('display','display'),font('brush','brush'),font('ui','ui'),game])
+  const environment=asset('sunset.webp').then(async b=>window.sunset=await createImageBitmap(b))
+  const skins=asset('city.webp').then(async b=>window.cityAtlas=await createImageBitmap(b))
+  await Promise.all([cover,environment,skins,font('display','display'),font('brush','brush'),font('ui','ui'),game])
   const script=document.createElement('script')
   script.src=URL.createObjectURL(new Blob([await game],{type:'text/javascript'}))
   script.onerror=()=>{$('status').textContent='Game unavailable. Reload to retry.'}

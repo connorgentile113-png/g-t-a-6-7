@@ -1,35 +1,47 @@
 # G_T_A  6 (7)
 
-An original single-player arcade game set in Port Sol. Rob six shops, jump into a getaway car and outrun the patrols. You keep the take when the escape meter fills. Getting busted or wrecking your ride forfeits the take and costs up to $150.
+A single-player 3D arcade game set in Port Sol. Six robberies, foot pursuits, patrol cars, and a helicopter share a city with beachfront hotels, parks, downtown towers, and stunt ramps.
 
 ## Play
 
-[Download the HTML launcher](https://raw.githubusercontent.com/connorgentile113-png/g-t-a-6-7/main/index.html) with **Save link as**, then open the saved file in a WebGL 2 browser. A network connection is required. The launcher fetches the art, fonts and game bundle from this repository through jsDelivr, with GitHub as a fallback. Hardware acceleration is recommended.
+[Save the single HTML launcher](https://raw.githubusercontent.com/connorgentile113-png/g-t-a-6-7/main/index.html) and open it in a browser that supports WebGL 2. Keep an internet connection available. The launcher fetches the artwork, font files, and bundled game from this repository through jsDelivr. It can fall back to GitHub.
 
-You start facing Palm Mart. Walk into the gold circle and hold **E**. When the alarm sounds, return to your red car and tap **E**. Keep moving until the escape bar fills. Tap an orange shop on the map between chases to pick a different robbery.
+Start at Palm Mart. Walk to the gold ring at the register and hold **E**. Return to the red coupe and tap **E** to get in. The robbery pays when the escape meter fills. Getting busted or wrecking your car forfeits the take and costs up to $150.
 
-| Action | Keys |
+The map lists each store and its payout. Pick a store between pursuits, click the map to set a waypoint, or use the zoom buttons and drag to explore. The radar shows the route while you drive.
+
+## Controls
+
+| Action | Input |
 | --- | --- |
-| Walk, turn, drive or reverse | WASD or arrow keys |
-| Rob the register on foot | Hold E |
+| Move or drive | WASD or arrows |
+| Look around | Mouse, or drag when pointer lock is unavailable |
+| Capture mouse again | Click the game |
+| Release mouse and pause | Esc |
+| Pause or resume | P |
+| Rob the register | Hold E on foot |
 | Enter or exit a slow car | E |
 | Sprint | Shift |
 | Jump or handbrake | Space |
-| Look around | Drag |
-| Look back | Hold C |
+| Fire the arcade blaster | Click or F on foot |
+| Switch between Arc Blaster and Wave Pulse | Q |
+| Check behind you | Hold C |
 | Horn | H |
-| Open map or place a waypoint | M, then click the map |
-| Pause, garage and side jobs | Esc or P |
-| Return to the road outside a getaway | R |
+| City map | M |
+| Recover to road outside a pursuit | R |
 
-On touchscreens use the arrow buttons, tap the radar for the map, and hold **Rob** at the counter. Landscape orientation works best.
+Touchscreens have on-screen controls. Drag to look and tap the radar to open the map. Landscape orientation works best.
 
-The garage offers repairs, paint and an engine upgrade. The pause menu also cycles between robberies, five side jobs and free roam. Cash, the engine tune, completed jobs and robbery progress are stored in the browser when local storage is available. Reloading starts a fresh scene at the saved target.
+Police react with a delay and take wider turns at speed. Prolonged pursuits bring reinforcements and air support. The two fictional arcade abilities briefly stun pursuing units and use a shared rechargeable energy meter.
 
-## Development
+The pause menu has garage repairs, paint, an engine upgrade, five side jobs and free roam. Earnings come from robberies, side jobs and stunt jumps. Money, engine upgrades, completed jobs and robbery progress save locally when browser storage is available. Reloading starts a fresh scene at the saved store.
 
-Run `npm ci` and `npm run build`. Serve this directory over HTTP and visit `http://localhost:8000/?local` after starting `python3 -m http.server 8000`. This loads the local assets.
+## Graphics and development
 
-The distributed launcher pins its assets to a Git commit. To publish an update, push the built assets first, replace the revision in the launcher with that commit hash, then publish the updated launcher.
+A hardware-accelerated browser is recommended. The game uses 3D character and vehicle models, a panoramic sky, reflective paint, moving spotlights, road reflections, and a rearview camera. Software renderers use lower detail and dynamic resolution and can still run slowly.
 
-Three.js and the bundled fonts are credited in [NOTICES.txt](NOTICES.txt). The illustration was generated for this project. The city, characters, missions and vehicles are original to this game.
+Run `npm ci` and `npm run build`. Serve this directory with `python3 -m http.server 8000` and open `http://localhost:8000/?local` for local assets.
+
+To publish an update, push the built assets first, set the revision in the launcher to that commit hash, then publish the launcher. The single-file launcher can also run directly from disk.
+
+See [NOTICES.txt](NOTICES.txt) for Three.js and font licenses. The cover illustration, city texture atlas and sunset panorama were generated for this project.
